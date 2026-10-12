@@ -217,6 +217,7 @@
         enable = true;
         port = 8080;
       };
+      external_converters = [ "esp32c6_scd30_converter.js" ];
     };
   };
 
