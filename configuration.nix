@@ -30,7 +30,7 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
- # Wake Up on Lan
+  # Wake Up on Lan
   networking.interfaces.enp3s0.wakeOnLan.enable = true;
 
  # networking = {
@@ -42,6 +42,21 @@
    #    };
    # };
  # };
+  
+  sops.secrets."wireguard/nixos-key".restartUnits = [ "wg-quick-wg0.service" ];
+  sops.secrets."wireguard/nixos-psk".restartUnits = [ "wg-quick-wg0.service" ];
+
+  networking.wg-quick.interfaces.wg0 = {
+    address = [ "10.7.0.5/24" ];
+    privateKeyFile = config.sops.secrets."wireguard/nixos-key".path;
+    postUp = [ "wg set wg0 peer axboZybkYyVCtBGdQ4FJaBZB6JyTGyTaQXgpHGSEOX8= persistent-keepalive 25" ];
+    peers = [{
+      publicKey = "axboZybkYyVCtBGdQ4FJaBZB6JyTGyTaQXgpHGSEOX8=";
+      presharedKeyFile = config.sops.secrets."wireguard/nixos-psk".path;
+      endpoint = "3.253.20.218:51820";
+      allowedIPs = [ "10.7.0.0/24" ];
+    }];
+  };
 
   # Set your time zone.
   time.timeZone = "Europe/Warsaw";
